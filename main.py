@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 from PIL import Image
 from PIL.ExifTags import TAGS
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import struct
 
 
@@ -39,7 +39,7 @@ def extract_video_datetime(path):
         with open(path, "rb") as f:
             data = f.read()
 
-        QT_EPOCH = datetime(1904, 1, 1)
+        QT_EPOCH = datetime(1904, 1, 1, tzinfo=timezone.utc)
 
         mvhd_pos = data.find(b"mvhd")
         if mvhd_pos == -1:
@@ -52,7 +52,7 @@ def extract_video_datetime(path):
         else:
             creation_time = struct.unpack(">Q", data[mvhd_pos + 8 : mvhd_pos + 16])[0]
 
-        dt = QT_EPOCH + timedelta(seconds=creation_time)
+        dt = (QT_EPOCH + timedelta(seconds=creation_time)).astimezone()
         return dt
     except:
         return None
